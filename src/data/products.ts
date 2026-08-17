@@ -1,3 +1,11 @@
+export interface ProductSize {
+  label: string;   // e.g. 'Small', 'Medium', 'Large'
+  volume: string;  // e.g. '500ml', '1 Liter', '1.5 Liters'
+  price: number;
+  originalPrice?: number;
+  image: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -16,22 +24,24 @@ export interface Product {
   inStock: boolean;
   size: string;
   isFlagship?: boolean;
+  /** Optional multi-size variants — when present, user must pick a size */
+  sizes?: ProductSize[];
 }
 
 export const PRODUCTS: Product[] = [
   {
-    id: 'omasok-tile-pink-1l',
-    name: 'OMASOK Tiles Wash All Purpose Cleaner',
-    subtitle: 'Premium Pink Formula for All Surface Shines',
+    id: 'omasok-tile-pink-multipurpose',
+    name: 'OMASOK Tiles Wash Multipurpose Cleaner',
+    subtitle: 'Premium Pink Formula for All Surface Shines — Available in 3 Sizes',
     category: 'Tile Cleaners',
-    price: 3500,
-    originalPrice: 4200,
+    price: 2000,
+    originalPrice: 2500,
     rating: 4.9,
     reviewsCount: 142,
-    image: '/images/omasok-tiles-wash-pink.jpg',
+    image: '/images/omasok-tiles-wash-multipurpose-small.png',
     badge: 'Best Seller',
     badgeColor: 'bg-pink-600',
-    description: 'Specialized deep cleaning formula designed for all tile surfaces. Restores dull ceramic and marble tiles to a radiant shine while infusing a refreshing, long-lasting aroma.',
+    description: 'Specialized deep cleaning formula designed for all tile surfaces. Restores dull ceramic and marble tiles to a radiant shine while infusing a refreshing, long-lasting aroma. Choose the size that fits your needs.',
     features: [
       'Clean & Hygienic Tile Surfaces',
       'Restores Tile Shine & Brightness',
@@ -40,8 +50,31 @@ export const PRODUCTS: Product[] = [
     ],
     caution: 'Do not use with any other chemical, especially Hypo & Jik',
     inStock: true,
-    size: '1 Liter',
-    isFlagship: true
+    size: '500ml',
+    isFlagship: true,
+    sizes: [
+      {
+        label: 'Small',
+        volume: '500ml',
+        price: 2000,
+        originalPrice: 2500,
+        image: '/images/omasok-tiles-wash-multipurpose-small.png'
+      },
+      {
+        label: 'Medium',
+        volume: '1 Liter',
+        price: 3500,
+        originalPrice: 4200,
+        image: '/images/omasok-tiles-wash-multipurpose-medium.png'
+      },
+      {
+        label: 'Large',
+        volume: '1.5 Liters',
+        price: 4800,
+        originalPrice: 5800,
+        image: '/images/omasok-tiles-wash-multipurpose-large.png'
+      }
+    ]
   },
   {
     id: 'omasok-toilet-orange-1l',

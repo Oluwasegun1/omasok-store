@@ -235,8 +235,8 @@ export const CheckoutModal: React.FC = () => {
                   <div key={product.id} className="flex items-center justify-between text-xs py-2 border-b border-slate-200/80">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-slate-900">{quantity}x</span>
-                      <span className="text-slate-700 font-medium line-clamp-1 max-w-[140px]">
-                        {product.name}
+                      <span className="text-slate-700 font-medium line-clamp-1 max-w-[180px]">
+                        {product.name} ({product.size})
                       </span>
                     </div>
                     <span className="font-extrabold text-slate-900">

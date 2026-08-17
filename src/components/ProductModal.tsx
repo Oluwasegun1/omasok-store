@@ -1,29 +1,58 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Plus, Minus, ShoppingBag, ShieldAlert, Star, PhoneCall, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { BUSINESS_INFO } from '../data/products';
+import type { ProductSize } from '../data/products';
 
 export const ProductModal: React.FC = () => {
   const { selectedProduct, setSelectedProduct, addToCart } = useCartStore();
   const [quantity, setQuantity] = useState(1);
+  const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
+
+  // Reset size selection whenever the modal opens for a new product
+  useEffect(() => {
+    setSelectedSizeIndex(0);
+    setQuantity(1);
+  }, [selectedProduct?.id]);
 
   if (!selectedProduct) return null;
 
+  const hasSizes = !!(selectedProduct.sizes && selectedProduct.sizes.length > 0);
+  const activeSize: ProductSize | undefined = hasSizes ? selectedProduct.sizes![selectedSizeIndex] : undefined;
+
+  const displayImage         = activeSize ? activeSize.image         : selectedProduct.image;
+  const displayPrice         = activeSize ? activeSize.price         : selectedProduct.price;
+  const displayOriginalPrice = activeSize ? activeSize.originalPrice : selectedProduct.originalPrice;
+  const displayVolume        = activeSize ? activeSize.volume        : selectedProduct.size;
+  const displaySizeLabel     = activeSize ? `${activeSize.label} – ${activeSize.volume}` : selectedProduct.size;
+
+  // Effective product for cart/WhatsApp (merges selected size info)
+  const effectiveProduct = activeSize
+    ? {
+        ...selectedProduct,
+        id: `${selectedProduct.id.replace(/-(small|medium|large)$/, '')}-${activeSize.label.toLowerCase()}`,
+        price: activeSize.price,
+        originalPrice: activeSize.originalPrice,
+        image: activeSize.image,
+        size: `${activeSize.label} – ${activeSize.volume}`,
+      }
+    : selectedProduct;
+
   const handleAddToCart = () => {
-    addToCart(selectedProduct, quantity);
+    addToCart(effectiveProduct, quantity);
     setSelectedProduct(null);
     setQuantity(1);
   };
 
   const handleDirectWhatsAppOrder = () => {
-    const text = 
+    const text =
 `🛍️ *DIRECT PRODUCT ORDER - ${BUSINESS_INFO.name}*
 --------------------------------
 • Product: ${selectedProduct.name}
-• Size: ${selectedProduct.size}
+• Size: ${displaySizeLabel}
 • Quantity: ${quantity}
-• Unit Price: ₦${selectedProduct.price.toLocaleString()}
-• Total: ₦${(selectedProduct.price * quantity).toLocaleString()}
+• Unit Price: ₦${displayPrice.toLocaleString()}
+• Total: ₦${(displayPrice * quantity).toLocaleString()}
 
 Please confirm availability and dispatch details! Thank you.`;
 
@@ -53,16 +82,37 @@ Please confirm availability and dispatch details! Thank you.`;
         <div className="grid grid-cols-1 md:grid-cols-12 gap-0">
           
           {/* Left Column: Image Showcase */}
-          <div className="md:col-span-6 relative bg-slate-950 flex items-center justify-center p-6 min-h-[320px]">
+          <div className="md:col-span-6 relative bg-slate-950 flex flex-col items-center justify-center p-6 min-h-[320px] gap-4">
             <img
-              src={selectedProduct.image}
+              src={displayImage}
               alt={selectedProduct.name}
-              className="w-full h-auto max-h-[450px] object-contain rounded-2xl shadow-xl"
+              className="w-full h-auto max-h-[400px] object-contain rounded-2xl shadow-xl transition-all duration-300"
+              key={displayImage} /* forces re-render fade on image change */
             />
             {selectedProduct.badge && (
               <span className={`absolute top-6 left-6 px-3 py-1 rounded-full text-white text-xs font-black uppercase shadow-lg ${selectedProduct.badgeColor || 'bg-pink-600'}`}>
                 {selectedProduct.badge}
               </span>
+            )}
+
+            {/* Thumbnail strip for multi-size products */}
+            {hasSizes && (
+              <div className="flex gap-2 mt-2">
+                {selectedProduct.sizes!.map((s, idx) => (
+                  <button
+                    key={s.label}
+                    onClick={() => setSelectedSizeIndex(idx)}
+                    className={`w-16 h-16 rounded-xl overflow-hidden border-2 transition-all duration-150 shrink-0
+                      ${selectedSizeIndex === idx
+                        ? 'border-pink-500 shadow-lg shadow-pink-500/30 scale-110'
+                        : 'border-slate-600 opacity-60 hover:opacity-90 hover:border-pink-400'
+                      }`}
+                    title={`${s.label} – ${s.volume}`}
+                  >
+                    <img src={s.image} alt={s.label} className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
@@ -89,18 +139,51 @@ Please confirm availability and dispatch details! Thank you.`;
                   {selectedProduct.name}
                 </h2>
                 <p className="text-xs text-slate-500 font-medium mt-1">
-                  {selectedProduct.subtitle} • Bottle Size: <strong className="text-slate-700">{selectedProduct.size}</strong>
+                  {selectedProduct.subtitle} • Bottle Size: <strong className="text-slate-700">{displayVolume}</strong>
                 </p>
               </div>
+
+              {/* ── Size Selector (multi-size products only) ── */}
+              {hasSizes && (
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-2 flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 text-pink-500" />
+                    Select Size
+                  </p>
+                  <div className="flex gap-2 flex-wrap">
+                    {selectedProduct.sizes!.map((s, idx) => (
+                      <button
+                        key={s.label}
+                        onClick={() => setSelectedSizeIndex(idx)}
+                        className={`flex flex-col items-center px-4 py-2.5 rounded-2xl border-2 text-center transition-all duration-150 active:scale-95 min-w-[72px]
+                          ${selectedSizeIndex === idx
+                            ? 'border-pink-600 bg-pink-50 shadow-md shadow-pink-100'
+                            : 'border-slate-200 bg-white hover:border-pink-300 hover:bg-pink-50/50'
+                          }`}
+                      >
+                        <span className={`text-sm font-black ${selectedSizeIndex === idx ? 'text-pink-600' : 'text-slate-700'}`}>
+                          {s.label}
+                        </span>
+                        <span className={`text-[10px] font-medium mt-0.5 ${selectedSizeIndex === idx ? 'text-pink-400' : 'text-slate-400'}`}>
+                          {s.volume}
+                        </span>
+                        <span className={`text-[11px] font-extrabold mt-1 ${selectedSizeIndex === idx ? 'text-pink-700' : 'text-slate-600'}`}>
+                          ₦{s.price.toLocaleString()}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Price Row */}
               <div className="flex items-baseline gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <span className="text-3xl font-black text-slate-900">
-                  ₦{(selectedProduct.price * quantity).toLocaleString()}
+                  ₦{(displayPrice * quantity).toLocaleString()}
                 </span>
-                {selectedProduct.originalPrice && (
+                {displayOriginalPrice && (
                   <span className="text-sm text-slate-400 line-through">
-                    ₦{(selectedProduct.originalPrice * quantity).toLocaleString()}
+                    ₦{(displayOriginalPrice * quantity).toLocaleString()}
                   </span>
                 )}
                 <span className="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
