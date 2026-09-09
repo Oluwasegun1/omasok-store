@@ -42,9 +42,11 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab }) => {
             className="flex items-center gap-3 cursor-pointer group"
           >
             <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-600 to-emerald-500 p-0.5 shadow-md group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center font-black text-transparent bg-clip-text bg-gradient-to-br from-pink-600 to-purple-800 text-xl tracking-tighter">
-                OM
-              </div>
+              <img
+                  className="w-11 h-11 object-contain rounded-[18px]"
+                  src="/images/logo.jpeg"
+                  alt="OMASOK Logo"
+                />
             </div>
             <div>
               <div className="flex items-center gap-1">

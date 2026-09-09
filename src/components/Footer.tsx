@@ -32,10 +32,12 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
           {/* Column 1: Brand & Tagline */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-700 p-0.5 flex items-center justify-center">
-                <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400 text-lg">
-                  OM
-                </div>
+              <div className="flex items-center justify-center">
+                <img
+                  className="w-16 h-16 object-contain rounded-[18px]"
+                  src="/images/logo.jpeg"
+                  alt="OMASOK Logo"
+                />
               </div>
               <span className="font-extrabold text-2xl tracking-tight text-white">OMASOK</span>
             </div>

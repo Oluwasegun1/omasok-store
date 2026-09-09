@@ -26,9 +26,11 @@ export const AboutSection: React.FC = () => {
           <div className="lg:col-span-6 relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-pink-600 via-purple-700 to-slate-900 p-8 sm:p-12 text-white space-y-6">
               
-              <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center font-black text-2xl tracking-tighter border border-white/20">
-                OM
-              </div>
+              <img
+                  className="w-16 h-16 object-contain rounded-[18px]"
+                  src="/images/logo.jpeg"
+                  alt="OMASOK Logo"
+                />
 
               <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
                 Formulated for Superior Germ Disinfection & Radiant Shine
